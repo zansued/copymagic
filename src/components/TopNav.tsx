@@ -11,7 +11,12 @@ import { useTeam } from "@/hooks/use-team";
 import { TeamSidebar } from "@/components/TeamSidebar";
 import { InviteNotifications } from "@/components/InviteNotifications";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Badge } from "@/components/ui/badge";
 
+interface TopNavProps {
+  projectName?: string;
+  projectBrand?: { id: string; name: string } | null;
+}
 
 const menuItems = [
   {
@@ -75,7 +80,7 @@ const menuItems = [
   },
 ];
 
-export function TopNav({ projectName }: { projectName?: string }) {
+export function TopNav({ projectName, projectBrand }: TopNavProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const { id } = useParams<{ id: string }>();
@@ -128,7 +133,7 @@ export function TopNav({ projectName }: { projectName?: string }) {
       <nav className="sticky top-0 z-50 glass-header">
         <div className="flex items-center justify-between h-14 px-4">
           {/* Left: hamburger (mobile) + branding */}
-          <div className="flex items-center gap-3 min-w-0 w-40 shrink-0">
+          <div className="flex items-center gap-3 min-w-0 w-auto min-w-40 max-w-[360px] shrink-0">
             {/* Mobile hamburger */}
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger asChild>
@@ -219,6 +224,25 @@ export function TopNav({ projectName }: { projectName?: string }) {
                 <span className="text-sm text-foreground/70 truncate max-w-[120px]">
                   {projectName}
                 </span>
+                {projectBrand !== undefined && (
+                  projectBrand ? (
+                    <button
+                      onClick={() => navigate(`/brand-profiles/${projectBrand.id}`)}
+                      title={`Editar DNA ${projectBrand.name}`}
+                      className="min-w-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <Badge variant="secondary" className="max-w-[140px] gap-1 text-[10px]">
+                        <Dna className="h-3 w-3 shrink-0 text-primary" />
+                        <span className="truncate">{projectBrand.name}</span>
+                      </Badge>
+                    </button>
+                  ) : (
+                    <Badge variant="outline" className="gap-1 text-[10px] text-muted-foreground">
+                      <Dna className="h-3 w-3" />
+                      Sem marca
+                    </Badge>
+                  )
+                )}
                 {isSummaryPage && (
                   <>
                     <span className="text-muted-foreground/40 text-xs">/</span>

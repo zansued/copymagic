@@ -29,6 +29,9 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { TopNav } from "@/components/TopNav";
 import { GlowingEffect } from "@/components/ui/glowing-effect";
+import { ProjectBrandSelector } from "@/components/project/ProjectBrandSelector";
+import { useProjectBrandProfiles } from "@/hooks/use-project-brand-profiles";
+import { DialogFooter } from "@/components/ui/dialog";
 
 interface Project {
   id: string;
@@ -54,6 +57,11 @@ export default function Projects() {
   const [editName, setEditName] = useState("");
   const [shareProject, setShareProject] = useState<Project | null>(null);
   const [assigningTeam, setAssigningTeam] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [newProjectName, setNewProjectName] = useState("Nova Oferta");
+  const [newBrandProfileId, setNewBrandProfileId] = useState<string | null>(null);
+  const { data: brandProfiles = [], isLoading: brandsLoading } = useProjectBrandProfiles();
 
   const projectsLimit = subscription?.projects_limit ?? 1;
 
@@ -73,21 +81,35 @@ export default function Projects() {
 
   useEffect(() => { fetchProjects(); }, []);
 
-  const handleCreate = async () => {
+  const openCreateDialog = () => {
     if (projects.length >= projectsLimit) {
       toast.error(`Limite de ${projectsLimit} projeto${projectsLimit > 1 ? "s" : ""} atingido. Faça upgrade do seu plano.`);
       navigate("/pricing");
       return;
     }
+    setNewProjectName("Nova Oferta");
+    setNewBrandProfileId(null);
+    setCreateOpen(true);
+  };
+
+  const handleCreate = async () => {
+    if (!user || creating) return;
+    setCreating(true);
     const { data, error } = await supabase
       .from("projects")
-      .insert({ user_id: user!.id, name: "Nova Oferta" })
+      .insert({
+        user_id: user.id,
+        name: newProjectName.trim() || "Nova Oferta",
+        brand_profile_id: newBrandProfileId,
+      })
       .select()
       .single();
+    setCreating(false);
     if (error) {
       toast.error("Erro ao criar projeto");
       return;
     }
+    setCreateOpen(false);
     navigate(`/project/${data.id}`);
   };
 
@@ -145,7 +167,7 @@ export default function Projects() {
               className="pl-9"
             />
           </div>
-          <Button onClick={handleCreate}>
+          <Button onClick={openCreateDialog}>
             <Plus className="h-4 w-4 mr-1" /> Nova Oferta
           </Button>
         </div>
@@ -160,7 +182,7 @@ export default function Projects() {
               {search ? "Nenhum resultado encontrado" : "Crie seu primeiro projeto de copy. A IA vai guiar você pelas 9 etapas para gerar todo o material de vendas do seu produto."}
             </p>
             {!search && (
-              <Button onClick={handleCreate} className="mt-2">
+              <Button onClick={openCreateDialog} className="mt-2">
                 <Plus className="h-4 w-4 mr-1" /> Criar primeira oferta
               </Button>
             )}
@@ -296,6 +318,51 @@ export default function Projects() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Nova Oferta</DialogTitle>
+            <DialogDescription>
+              Escolha opcionalmente um DNA de Marca para orientar as 9 etapas.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            className="space-y-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void handleCreate();
+            }}
+          >
+            <div className="space-y-2">
+              <label htmlFor="new-project-name" className="text-xs text-muted-foreground">Nome do projeto</label>
+              <Input
+                id="new-project-name"
+                value={newProjectName}
+                onChange={(event) => setNewProjectName(event.target.value)}
+                maxLength={120}
+                autoFocus
+              />
+            </div>
+            <ProjectBrandSelector
+              id="new-project-brand"
+              profiles={brandProfiles}
+              value={newBrandProfileId}
+              onChange={setNewBrandProfileId}
+              isLoading={brandsLoading}
+              disabled={creating}
+            />
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setCreateOpen(false)} disabled={creating}>
+                Cancelar
+              </Button>
+              <Button type="submit" disabled={creating}>
+                {creating ? "Criando..." : "Criar projeto"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {shareProject && (
         <Dialog open={!!shareProject} onOpenChange={(v) => !v && setShareProject(null)}>

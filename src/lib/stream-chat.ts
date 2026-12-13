@@ -1,4 +1,5 @@
 import type { GenerationContext } from "@/lib/lcm-types";
+import type { BrandContext } from "@/lib/project-brand";
 import { supabase } from "@/integrations/supabase/client";
 
 const FUNCTION_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-copy`;
@@ -10,6 +11,7 @@ export async function streamCopy({
   provider,
   continueFrom,
   generationContext,
+  brandContext,
   onDelta,
   onDone,
   signal,
@@ -20,6 +22,7 @@ export async function streamCopy({
   provider: string;
   continueFrom?: string;
   generationContext?: GenerationContext;
+  brandContext?: BrandContext;
   onDelta: (text: string) => void;
   onDone: () => void;
   signal?: AbortSignal;
@@ -41,6 +44,7 @@ export async function streamCopy({
       provider,
       continue_from: continueFrom,
       generation_context: generationContext,
+      brandContext,
     }),
     signal,
   });

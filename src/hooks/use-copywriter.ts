@@ -2,6 +2,7 @@ import { useState, useRef, useCallback } from "react";
 import { streamCopy } from "@/lib/stream-chat";
 import { STEPS } from "@/lib/steps";
 import { type GenerationContext, DEFAULT_GENERATION_CONTEXT } from "@/lib/lcm-types";
+import type { BrandContext } from "@/lib/project-brand";
 
 export type Provider = "deepseek" | "openai";
 
@@ -15,7 +16,7 @@ export function useCopywriter() {
   const [generationContext, setGenerationContext] = useState<GenerationContext>(DEFAULT_GENERATION_CONTEXT);
   const abortRef = useRef<AbortController | null>(null);
 
-  const generateStep = useCallback(async (stepIndex: number, continueFrom?: string) => {
+  const generateStep = useCallback(async (stepIndex: number, continueFrom?: string, brandContext?: BrandContext) => {
     const step = STEPS[stepIndex];
     if (!step) return;
 
@@ -41,6 +42,7 @@ export function useCopywriter() {
         provider,
         continueFrom: continueFrom || undefined,
         generationContext,
+        brandContext,
         onDelta: (text) => {
           accumulated += text;
           setStreamingText(accumulated);
@@ -51,10 +53,11 @@ export function useCopywriter() {
         },
         signal: abortRef.current.signal,
       });
-    } catch (err: any) {
-      if (err.name !== "AbortError") {
-        console.error(err);
-        setStreamingText(`❌ Erro: ${err.message}`);
+    } catch (err) {
+      const error = err as Error;
+      if (error.name !== "AbortError") {
+        console.error(error);
+        setStreamingText(`❌ Erro: ${error.message}`);
       }
       setIsGenerating(false);
     }

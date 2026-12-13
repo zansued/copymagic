@@ -691,6 +691,7 @@ export type Database = {
       projects: {
         Row: {
           avoid_real_names: boolean
+          brand_profile_id: string | null
           copy_results: NonNullable<Json>
           created_at: string
           cultural_region: string | null
@@ -707,6 +708,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           avoid_real_names?: boolean
+          brand_profile_id?: string | null
           copy_results?: NonNullable<Json>
           created_at?: string
           cultural_region?: string | null
@@ -722,6 +724,7 @@ export type Database = {
         }
         Update: {
           avoid_real_names?: boolean
+          brand_profile_id?: string | null
           copy_results?: NonNullable<Json>
           created_at?: string
           cultural_region?: string | null
@@ -736,6 +739,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "projects_brand_profile_id_fkey"
+            columns: ["brand_profile_id"]
+            isOneToOne: false
+            referencedRelation: "brand_profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "projects_team_id_fkey"
             columns: ["team_id"]
@@ -1414,6 +1424,7 @@ export type Database = {
         Args: { p_action: string; p_invite_id: string }
         Returns: boolean
       }
+      user_team_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

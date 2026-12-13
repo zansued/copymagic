@@ -2,28 +2,33 @@ import { useState, useRef, useEffect } from "react";
 import { STEPS } from "@/lib/steps";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/use-auth";
 import { useCopywriter } from "@/hooks/use-copywriter";
+import { useProjectBrandProfiles } from "@/hooks/use-project-brand-profiles";
 import { ProductInputForm } from "@/components/ProductInputForm";
 import { StepSidebar } from "@/components/StepSidebar";
 import { StepOutput } from "@/components/StepOutput";
 import { MarketResearch } from "@/components/MarketResearch";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { LcmBadge } from "@/components/LcmBadge";
+import { ProjectBrandSelector } from "@/components/project/ProjectBrandSelector";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { TopNav } from "@/components/TopNav";
-import { DEFAULT_GENERATION_CONTEXT } from "@/lib/lcm-types";
+import { DEFAULT_GENERATION_CONTEXT, type GenerationContext } from "@/lib/lcm-types";
 import { ProjectCampaignTab } from "@/components/project/ProjectCampaignTab";
+import { toBrandContext } from "@/lib/project-brand";
 
 export default function ProjectDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { user } = useAuth();
   const [projectName, setProjectName] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [projectLoading, setProjectLoading] = useState(true);
   const [showLcmSettings, setShowLcmSettings] = useState(false);
   const [projectTab, setProjectTab] = useState<string>("lab");
+  const [brandProfileId, setBrandProfileId] = useState<string | null>(null);
+  const [brandSelectionTouched, setBrandSelectionTouched] = useState(false);
+  const { data: brandProfiles = [], isLoading: brandsLoading } = useProjectBrandProfiles();
+  const loading = projectLoading || brandsLoading;
 
   const {
     productInput,
@@ -44,6 +49,11 @@ export default function ProjectDetail() {
 
   const [activeTab, setActiveTab] = useState<string>("research");
   const isInputPhase = currentStepIndex === -1;
+  const defaultBrand = brandProfiles.find((profile) => profile.is_default);
+  const selectedBrandId = brandProfileId ?? (!brandSelectionTouched ? defaultBrand?.id ?? null : null);
+  const selectedBrand = brandProfiles.find((profile) => profile.id === selectedBrandId) ?? null;
+  const selectedBrandIdRef = useRef<string | null>(selectedBrandId);
+  selectedBrandIdRef.current = selectedBrandId;
 
   // Load project data
   useEffect(() => {
@@ -60,12 +70,14 @@ export default function ProjectDetail() {
         return;
       }
       setProjectName(data.name);
+      setBrandProfileId(data.brand_profile_id);
+      setBrandSelectionTouched(false);
       if (data.product_input) setProductInput(data.product_input);
       setGenerationContext({
-        language_code: (data as any).language_code || DEFAULT_GENERATION_CONTEXT.language_code,
-        cultural_region: (data as any).cultural_region || DEFAULT_GENERATION_CONTEXT.cultural_region,
-        tone_formality: (data as any).tone_formality || DEFAULT_GENERATION_CONTEXT.tone_formality,
-        avoid_real_names: (data as any).avoid_real_names ?? DEFAULT_GENERATION_CONTEXT.avoid_real_names,
+        language_code: data.language_code || DEFAULT_GENERATION_CONTEXT.language_code,
+        cultural_region: data.cultural_region || DEFAULT_GENERATION_CONTEXT.cultural_region,
+        tone_formality: (data.tone_formality || DEFAULT_GENERATION_CONTEXT.tone_formality) as GenerationContext["tone_formality"],
+        avoid_real_names: data.avoid_real_names ?? DEFAULT_GENERATION_CONTEXT.avoid_real_names,
       });
       if (data.copy_results && typeof data.copy_results === "object") {
         const savedResults = data.copy_results as Record<string, string>;
@@ -75,14 +87,19 @@ export default function ProjectDetail() {
           setCurrentStepIndex(Math.max(...completedSteps));
         }
       }
-      setLoading(false);
+      setProjectLoading(false);
     })();
   }, [id]);
 
-  // Auto-save results + LCM settings when they change
+  // Auto-save results + settings. The initial pass never persists a visual default brand.
   const saveTimeout = useRef<ReturnType<typeof setTimeout>>();
+  const skipInitialSave = useRef(true);
   useEffect(() => {
-    if (loading || !id) return;
+    if (projectLoading || !id) return;
+    if (skipInitialSave.current) {
+      skipInitialSave.current = false;
+      return;
+    }
     clearTimeout(saveTimeout.current);
     saveTimeout.current = setTimeout(async () => {
       await supabase
@@ -94,11 +111,21 @@ export default function ProjectDetail() {
           cultural_region: generationContext.cultural_region,
           tone_formality: generationContext.tone_formality,
           avoid_real_names: generationContext.avoid_real_names,
-        } as any)
+          brand_profile_id: selectedBrandIdRef.current,
+        })
         .eq("id", id);
     }, 1000);
     return () => clearTimeout(saveTimeout.current);
-  }, [results, productInput, generationContext, loading, id]);
+  }, [results, productInput, generationContext, projectLoading, id, brandProfileId, brandSelectionTouched]);
+
+  const handleBrandChange = (nextId: string | null) => {
+    setBrandSelectionTouched(true);
+    setBrandProfileId(nextId);
+  };
+
+  const handleGenerateStep = (stepIndex: number, continueFrom?: string) => {
+    return generateStep(stepIndex, continueFrom, selectedBrand ? toBrandContext(selectedBrand) : undefined);
+  };
 
   const handleUseProduct = async (productText: string) => {
     setProductInput(productText);
@@ -106,7 +133,7 @@ export default function ProjectDetail() {
     if (id) {
       await supabase
         .from("projects")
-        .update({ product_input: productText })
+        .update({ product_input: productText, brand_profile_id: selectedBrandId })
         .eq("id", id);
     }
   };
@@ -121,10 +148,21 @@ export default function ProjectDetail() {
 
   return (
     <div className="min-h-screen bg-background surface-gradient">
-      <TopNav projectName={projectName} />
+      <TopNav
+        projectName={projectName}
+        projectBrand={selectedBrand ? { id: selectedBrand.id, name: selectedBrand.name } : null}
+      />
 
       <main className="container px-4 py-6">
-        {/* Project-level tabs: Lab de Copy | Campanha */}
+        <div className="mb-4 ml-auto w-full sm:max-w-xs">
+          <ProjectBrandSelector
+            id="project-brand"
+            profiles={brandProfiles}
+            value={selectedBrandId}
+            onChange={handleBrandChange}
+          />
+        </div>
+
         <Tabs value={projectTab} onValueChange={setProjectTab} className="w-full">
           <TabsList className="mb-6">
             <TabsTrigger value="lab" className="gap-2">
@@ -154,7 +192,7 @@ export default function ProjectDetail() {
                     <ProductInputForm
                       value={productInput}
                       onChange={setProductInput}
-                      onSubmit={() => generateStep(0)}
+                      onSubmit={() => handleGenerateStep(0)}
                       isGenerating={isGenerating}
                       provider={provider}
                       onProviderChange={setProvider}
@@ -187,7 +225,7 @@ export default function ProjectDetail() {
                       results={results}
                       streamingText={streamingText}
                       isGenerating={isGenerating}
-                      onGenerate={generateStep}
+                      onGenerate={handleGenerateStep}
                       onStop={stopGeneration}
                       projectId={id}
                       onResultsUpdate={(updated) => {

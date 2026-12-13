@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { validateGenerationContext, buildCulturalSystemPrompt } from "../_shared/cultural-prompt.ts";
+import { buildBrandContextPrompt, parseBrandContext } from "../_shared/brand-context.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -1014,7 +1015,7 @@ serve(async (req) => {
       });
     }
 
-    const { product_input, step, previous_context, provider = "deepseek", continue_from, generation_context } = await req.json();
+    const { product_input, step, previous_context, provider = "deepseek", continue_from, generation_context, brandContext } = await req.json();
 
     if (typeof product_input !== "string" && product_input !== undefined && product_input !== null) {
       return new Response(JSON.stringify({ error: "Entrada de produto inválida" }), {
@@ -1048,6 +1049,15 @@ serve(async (req) => {
       });
     }
 
+    let brandDnaPrompt = "";
+    try {
+      brandDnaPrompt = buildBrandContextPrompt(parseBrandContext(brandContext));
+    } catch (error) {
+      return new Response(JSON.stringify({ error: error instanceof Error ? error.message : "brandContext inválido" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const genCtx = validateGenerationContext(generation_context);
     const culturalPrompt = buildCulturalSystemPrompt(genCtx);
 
@@ -1057,7 +1067,7 @@ serve(async (req) => {
 
     const systemPrompt = `${agent.persona}
 
-${culturalPrompt}
+${brandDnaPrompt ? `${brandDnaPrompt}\n\n` : ""}${culturalPrompt}
 
 REGRAS ABSOLUTAS DO SISTEMA:
 • REGRA #1 — NOME DO PRODUTO: Use SEMPRE o nome exato do produto/oferta informado pelo usuário no campo PRODUTO. NUNCA invente, renomeie ou substitua por outro nome, sistema ou marca. Se o produto se chama "CopyEngine Pro", use "CopyEngine Pro" em todo o texto. Se etapas anteriores já definiram um nome, mantenha-o fielmente.
