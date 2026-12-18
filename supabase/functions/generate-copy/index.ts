@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { validateGenerationContext, buildCulturalSystemPrompt } from "../_shared/cultural-prompt.ts";
-import { buildBrandContextPrompt, parseBrandContext } from "../_shared/brand-context.ts";
+import { buildBrandContextPrompt, FACT_GUARDRAIL_RULE, parseBrandContext } from "../_shared/brand-context.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -253,7 +253,7 @@ GERE OBRIGATORIAMENTE TODAS as seções abaixo, nesta EXATA ordem, usando ícone
 3. Escreva frases curtas, vívidas e humanas (não listas secas nem tabelas).
 4. Mantenha realismo psicológico — emoções, contradições, voz autêntica.
 5. A persona deve ser CONSISTENTE do início ao fim (idade, classe, crenças, tom).
-6. Seja ESPECÍFICO, não genérico. Use exemplos concretos, números, situações reais.
+6. Seja ESPECÍFICO, não genérico. Use exemplos concretos e situações vívidas. A persona do avatar é hipotética por natureza — mas NUNCA atribua ao PRODUTO números, resultados, depoimentos ou dados que não estejam nos FATOS APROVADOS (REGRA Nº 2 do sistema).
 7. Sempre termine com ❤️ Resumo Emocional.`
   },
 
@@ -273,7 +273,7 @@ ESTRUTURA OBRIGATÓRIA DA PROPOSTA ÚNICA DE VENDAS
 
 [HEADLINE IMPACTANTE]
 Crie um título forte que combine uma grande promessa e um benefício financeiro, físico ou emocional.
-Exemplo: "Gerando a USP Revolucionária Que Pode Economizar R$ 28.400 em Apenas 90 Dias"
+Exemplo de FORMATO (valores ilustrativos — na saída, valores e prazos só podem vir dos FATOS APROVADOS): "Gerando a USP Revolucionária Que Pode Economizar R$ 28.400 em Apenas 90 Dias"
 
 [O QUE É A NOVA CATEGORIA QUE CRIAMOS?]
 Nomeie o sistema como uma nova categoria única (ex: Método Desengate Celular™, Fenômeno RMC™).
@@ -293,7 +293,7 @@ Misture benefícios fisiológicos (ex: reversão da resistência insulínica) co
 
 [QUAIS RESULTADOS OS CLIENTES PODEM ESPERAR?]
 Crie uma lista de resultados mensuráveis e práticos (ex: redução da HbA1c, economia financeira, perda de peso, normalização glicêmica).
-Use linguagem precisa, quantificável e inspiradora (ex: "redução de 40-70% na HbA1c comprovada por exames laboratoriais").
+Use linguagem precisa e inspiradora. Percentuais e medidas quantificadas (ex: "redução de 40-70%") SÓ entram se estiverem nos FATOS APROVADOS; sem fato aprovado, descreva o resultado de forma qualitativa.
 Inclua resultados médicos, financeiros, emocionais e sociais.
 
 [QUAL É O "SEGREDO" QUE TORNA A OFERTA ÚNICA?]
@@ -310,7 +310,7 @@ Mostre por que esse mecanismo se fortalece com o tempo, enquanto os métodos tra
 
 [FECHAMENTO INSPIRACIONAL]
 Encerre com uma frase de impacto que resuma a transformação total e convide à ação.
-Exemplo: "Como eliminar a diabetes tipo 2 em 90 dias e economizar R$ 28.400 anualmente — sem nunca mais depender de medicamentos."
+Exemplo de FORMATO (valores ilustrativos — não copiar sem fato aprovado): "Como eliminar a diabetes tipo 2 em 90 dias e economizar R$ 28.400 anualmente — sem nunca mais depender de medicamentos."
 
 ----------------------------------------------------------
 ESTILO E TOM DE VOZ
@@ -356,7 +356,7 @@ Use termos científicos traduzidos para linguagem leiga, de forma clara e convin
 
 [APRESENTAÇÃO DO PRODUTO]
 Descreva o produto como um sistema completo e validado.
-Mostre a base científica e os resultados reais obtidos (use números, tempo e provas sociais).
+Mostre a base e os resultados SOMENTE a partir dos dados fornecidos e dos FATOS APROVADOS. Sem fato aprovado, descreva os resultados de forma qualitativa — sem números, prazos, estatísticas ou provas sociais inventadas.
 Reforce a exclusividade, a praticidade e a transformação gerada.
 
 [O QUE VOCÊ VAI CONQUISTAR]
@@ -368,13 +368,13 @@ Dê nomes fortes e científicos para cada fase (exemplo: "Reativação Celular",
 Mantenha a linguagem visual e fácil de entender.
 
 [BÔNUS EXCLUSIVOS]
-Liste de 3 a 5 bônus adicionais com nomes e valores estimados (exemplo: Bônus #1: Aplicativo de Controle Glicêmico – Valor R$ 97).
+Liste de 3 a 5 bônus adicionais com nomes e valores (exemplo de formato: Bônus #1: Aplicativo de Controle Glicêmico – Valor R$ 97). Os valores devem vir dos dados do produto fornecidos pelo usuário; se não houver valor informado, escreva [VALOR A DEFINIR] em vez de estimar um preço.
 Os bônus devem reforçar os pilares da transformação e aumentar o valor percebido.
 
 [GARANTIA]
 Crie uma seção de garantia tripla, dupla ou exclusiva.
 Inclua: garantia de resultado, garantia de satisfação e garantia de suporte.
-Seja específico (exemplo: "Se sua HbA1c não melhorar em 60 dias, devolvo 100% do valor").
+Seja específico usando SOMENTE prazos e condições dos dados fornecidos/FATOS APROVADOS (exemplo de formato: "Se sua HbA1c não melhorar em 60 dias, devolvo 100% do valor" — o prazo de 60 dias só pode ser usado se for a garantia real do produto).
 
 [INVESTIMENTO]
 Apresente o preço original e o preço final em destaque.
@@ -441,13 +441,12 @@ Transforme cada objeção em uma oportunidade para reforçar a credibilidade e o
 Apresente o produto de forma clara e poderosa.
 Inclua o nome, subtítulo, funcionamento, módulos, bônus e garantias descritos na oferta anterior.
 Explique a lógica científica e emocional que sustenta o método.
-Mostre provas sociais e resultados reais obtidos.
+Mostre SOMENTE provas sociais e resultados que estejam nos dados fornecidos ou nos FATOS APROVADOS. Se não houver nenhum, omita provas e resultados — sem inventar.
 Finalize esta seção com uma chamada de ação direta e confiante.
 
 [SEÇÃO: DEPOIMENTOS]
-Crie 3 depoimentos narrativos (reais ou hipotéticos baseados no avatar).
-Cada um deve ter: nome, idade, cidade e uma frase que resuma a transformação.
-Mostre diversidade de perfis (homem, mulher, idoso, etc.) e resultados consistentes.
+Inclua depoimentos SOMENTE se houver depoimentos reais nos dados fornecidos ou nos FATOS APROVADOS — reproduza-os fielmente, sem alterar nomes, números nem resultados.
+Se NÃO houver depoimento real disponível, NÃO invente (nem "hipotético" apresentado como real): escreva apenas o marcador [INSERIR DEPOIMENTOS REAIS] nesta seção.
 
 [SEÇÃO: BENEFÍCIOS EM DESTAQUE]
 Liste 5 a 7 benefícios do produto, misturando ganhos físicos, emocionais e sociais.
@@ -564,7 +563,7 @@ Fale sempre na primeira pessoa ("Eu me lembro do dia em que…").
 === ESTRUTURA FIXA A SER GERADA ===
 
 [HOOK CHOCANTE - 250 palavras]
-Introdução poderosa e curiosa. Comece com uma frase que choca, seguida de uma promessa ou revelação. Mostre um momento de virada ou uma estatística alarmante.
+Introdução poderosa e curiosa. Comece com uma frase que choca, seguida de uma promessa ou revelação. Mostre um momento de virada ou a tensão central do problema. Estatística SÓ se estiver nos FATOS APROVADOS — nunca invente uma "estatística alarmante".
 Crie curiosidade imediata e um motivo para continuar assistindo.
 
 [PROBLEMA & CONSPIRAÇÃO - 600 palavras]
@@ -586,13 +585,13 @@ Demonstre que o sistema é fundamentado em pesquisa real, sem parecer técnico d
 Misture linguagem leiga com autoridade médica convincente.
 
 [VALIDAÇÃO INICIAL - 500 palavras]
-Apresente os primeiros resultados observados (casos de sucesso, testemunhos reais ou experimentos iniciais).
+Apresente os primeiros resultados observados SOMENTE a partir dos dados fornecidos/FATOS APROVADOS. Sem eles, descreva em linguagem qualitativa o que se espera observar — sem apresentar como fato já ocorrido.
 Mostre pequenas vitórias que provam a eficácia do método.
 
 [TESTE DE MERCADO - 700 palavras]
 Relate como o método foi testado com mais pessoas.
 Descreva dados, feedbacks, e evolução dos resultados.
-Adicione emoção ("quando vimos as glicemias voltando ao normal em apenas 15 dias, sabíamos que tínhamos algo grande").
+Adicione emoção. Prazos de resultado (ex: "em apenas 15 dias") só podem aparecer se estiverem nos FATOS APROVADOS; sem fato aprovado, use a formulação sem prazo ("quando vimos as glicemias voltando ao normal, sabíamos que tínhamos algo grande").
 
 [EXPLICAÇÃO DA FÓRMULA - 1200 palavras]
 Explique detalhadamente o mecanismo ("Sequência de Reativação Celular").
@@ -606,7 +605,7 @@ Mostre como o método virou um sistema acessível ao público.
 Explique o formato (ebook, vídeo, programa digital, etc.) e o propósito (levar a solução para o maior número possível de pessoas).
 
 [INTRODUÇÃO DO PREÇO - 600 palavras]
-Comece com o valor percebido (ex: "Se fosse vendido em clínicas, custaria R$ 2.000").
+Comece com o valor percebido (exemplo de formato: "Se fosse vendido em clínicas, custaria R$ 2.000" — preços e valores SOMENTE dos dados da oferta fornecida/FATOS APROVADOS).
 Reforce a intenção altruísta ("queríamos torná-lo acessível").
 Apresente o preço real de forma emocional, com comparações e justificativas.
 
@@ -700,8 +699,8 @@ Condense mantendo intensidade máxima.
 - Garantia em 1 frase
 
 ## PROVA SOCIAL EXPRESS (11-13 min)
-- 2-3 depoimentos curtos mas impactantes
-- Resultados numéricos
+- Somente depoimentos reais dos dados fornecidos/FATOS APROVADOS; sem eles, substitua a prova social por reforço do mecanismo (sem inventar depoimento)
+- Resultados numéricos SOMENTE dos FATOS APROVADOS; sem eles, resultado qualitativo
 
 ## CTA URGENTE (13-15 min)
 - Resumo da transformação (antes vs depois)
@@ -741,7 +740,7 @@ Exemplo: "Muitos conseguem resultados incríveis… mas perdem tudo em poucos me
 
 [SEÇÃO: VÍDEO EXPLICATIVO]
 Introduza o vídeo do upsell (descrição breve).
-Exemplo: "Assista agora – o Dr. explica por que 78% das pessoas precisam dessa segunda etapa para consolidar os resultados."
+Exemplo de FORMATO: "Assista agora – o Dr. explica por que essa segunda etapa consolida os resultados." (Percentual como "78%" só pode ser usado se estiver nos FATOS APROVADOS.)
 
 [SEÇÃO: CONTADOR REGRESSIVO]
 Crie senso de urgência real com limite de tempo.
@@ -758,7 +757,7 @@ Comece com parabéns pela compra anterior e revele o "perigo invisível".
 Exemplo: "Parabéns por ter dado o primeiro passo… mas existe algo que quase ninguém te conta: seu corpo pode voltar ao estado antigo se você não fizer isso."
 
 [SEÇÃO: SEÇÃO DA VERDADE DOLOROSA]
-Traga uma história real, estatística ou analogia que provoque reflexão.
+Traga uma analogia que provoque reflexão. História ou estatística SOMENTE se estiver nos dados fornecidos/FATOS APROVADOS.
 Exemplo: "Assim como uma ferida cicatrizada precisa de proteção, seu metabolismo também precisa de blindagem contínua."
 
 [SEÇÃO: APRESENTAÇÃO DA SOLUÇÃO]
@@ -781,7 +780,7 @@ Exemplo:
 • Lista de alimentos de sustentação 30 dias
 
 [SEÇÃO: DETALHAMENTO DO VALOR]
-Apresente o valor total dos itens (ex: "Esse pacote seria R$ 497") e contraste com o preço do upsell.
+Apresente o valor total dos itens (exemplo de formato: "Esse pacote seria R$ 497" — valores somente dos dados da oferta fornecida/FATOS APROVADOS) e contraste com o preço do upsell.
 Crie percepção de alto valor e benefício imediato.
 
 [SEÇÃO: REVELAÇÃO DO PREÇO FINAL]
@@ -794,7 +793,7 @@ Reforce a confiança com uma garantia ampliada (ex: 60 dias + garantia de satisf
 Exemplo: "Ou você sente os benefícios em 30 dias, ou recebe cada centavo de volta — e ainda mantém os bônus."
 
 [SEÇÃO: GALERIA DE PROVA SOCIAL]
-Apresente depoimentos, prints ou histórias breves de quem fez o upgrade e consolidou resultados.
+Apresente SOMENTE depoimentos/histórias reais dos dados fornecidos/FATOS APROVADOS. Sem eles, escreva o marcador [INSERIR DEPOIMENTOS REAIS] — não invente histórias de alunos.
 Exemplo: "Veja como outros alunos garantiram seus resultados para sempre."
 
 [SEÇÃO: EMPURRÃO FINAL DE EMERGÊNCIA]
@@ -846,7 +845,7 @@ Exemplo: "Você tomou uma das decisões mais inteligentes da sua vida... mas ain
 Mostre que o cliente está no caminho certo, mas precisa consolidar o resultado.
 
 [3. REVELAÇÃO DE RESULTADOS MELHORADOS]
-Apresente testemunhos, casos reais ou números de quem deu o "próximo passo" (fez o upsell) e conquistou resultados ampliados.
+Apresente testemunhos, casos ou números SOMENTE dos dados fornecidos/FATOS APROVADOS. Sem eles, fale da ampliação de resultados de forma qualitativa, sem atribuir o resultado a pessoas ou números inventados.
 Use emoção e comparação: "Enquanto alguns estabilizaram a glicose, outros eliminaram de vez a dependência de remédios."
 
 [4. EXPANSÃO DO PROBLEMA]
@@ -862,7 +861,7 @@ Use frases de impacto como: "Essa é a diferença entre reverter… e permanecer
 
 [6. PROVA DE VALOR MELHORADO]
 Reforce autoridade e confiança.
-Inclua provas sociais, bônus e garantias, descrevendo como o programa amplia a transformação.
+Inclua provas sociais SOMENTE dos dados fornecidos/FATOS APROVADOS (sem eles, omita a prova social); bônus e garantias conforme a oferta fornecida, descrevendo como o programa amplia a transformação.
 Mostre lógica comercial ("sem isso, você corre o risco de voltar atrás… com isso, você garante o futuro do seu resultado").
 Apoie-se em dados ou linguagem científica acessível.
 
@@ -1071,7 +1070,7 @@ ${brandDnaPrompt ? `${brandDnaPrompt}\n\n` : ""}${culturalPrompt}
 
 REGRAS ABSOLUTAS DO SISTEMA:
 • REGRA #1 — NOME DO PRODUTO: Use SEMPRE o nome exato do produto/oferta informado pelo usuário no campo PRODUTO. NUNCA invente, renomeie ou substitua por outro nome, sistema ou marca. Se o produto se chama "CopyEngine Pro", use "CopyEngine Pro" em todo o texto. Se etapas anteriores já definiram um nome, mantenha-o fielmente.
-• Nunca inventar dados científicos, estudos ou estatísticas falsas.
+• ${FACT_GUARDRAIL_RULE}
 • Nunca quebrar coerência psicológica do avatar.
 • Linguagem sempre humana, emocional e persuasiva.
 • Escrita pronta para uso comercial imediato.

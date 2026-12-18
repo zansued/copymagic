@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { buildApprovedFactsBlock, FACT_GUARDRAIL_RULE, parseApprovedFacts } from "../_shared/brand-context.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -231,6 +232,18 @@ serve(async (req) => {
         credentials: profile.credentials,
       });
 
+      // Approved facts (Camada 2): coluna `approved_facts` do perfil.
+      // Defensivo de propósito: coluna ausente (antes da migration) ou dado
+      // malformado NÃO podem derrubar a geração da UI — caem para "nenhum
+      // fato aprovado", que é o comportamento seguro da trava.
+      let approvedFactsBlock = "";
+      try {
+        approvedFactsBlock = buildApprovedFactsBlock(parseApprovedFacts(profile.approved_facts));
+      } catch (factsErr) {
+        console.error("approved_facts inválido, tratando como vazio:", factsErr);
+        approvedFactsBlock = buildApprovedFactsBlock([]);
+      }
+
       // Fetch project context if project_id provided
       let projectCtx = "";
       if (project_id) {
@@ -310,9 +323,13 @@ REGRAS OBRIGATÓRIAS:
 - Respeite o idioma: ${langCode}.
 - Se avoid_real_names=true: não inventar nomes reais, use termos genéricos.
 - Limite: máximo ${safeMaxWords} palavras.
+- ${FACT_GUARDRAIL_RULE}
 
 --- DNA DE MARCA ---
 ${brandCtx}
+
+--- FATOS APROVADOS ---
+${approvedFactsBlock}
 
 ${projectCtx ? `--- CONTEXTO DO PROJETO ---\n${projectCtx}` : ""}`;
     }
