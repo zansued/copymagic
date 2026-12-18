@@ -47,3 +47,11 @@ verify_jwt = false
 
 [functions.apply-audit]
 verify_jwt = false
+
+# automation-generate: verify_jwt=false DE PROPÓSITO. O chamador é o n8n, que
+# não possui JWT do Supabase — com verify_jwt=true o gateway rejeitaria a
+# chamada antes de a função rodar. A autenticação é própria da função:
+# header x-automation-key conferido (tempo constante) contra o segredo
+# AUTOMATION_API_KEY. Sem o segredo configurado, ela responde 500 e não gera.
+[functions.automation-generate]
+verify_jwt = false
