@@ -123,8 +123,27 @@ export default function ProjectDetail() {
     setBrandProfileId(nextId);
   };
 
-  const handleGenerateStep = (stepIndex: number, continueFrom?: string) => {
-    return generateStep(stepIndex, continueFrom, selectedBrand ? toBrandContext(selectedBrand) : undefined);
+  const handleGenerateStep = async (stepIndex: number, continueFrom?: string) => {
+    let brandContext;
+    if (selectedBrandId) {
+      const { data, error } = await supabase.from("brand_profiles")
+        .select("id, name, is_default, brand_identity, brand_voice, target_audience, product_service, credentials")
+        .eq("id", selectedBrandId).single();
+      if (error || !data) {
+        toast.error("Não foi possível carregar o DNA da marca. Selecione outra marca ou tente novamente.");
+        return;
+      }
+      brandContext = toBrandContext(data);
+    }
+    if (id) {
+      const { error } = await supabase.from("projects")
+        .update({ brand_profile_id: selectedBrandId }).eq("id", id);
+      if (error) {
+        toast.error("Não foi possível salvar a marca vinculada.");
+        return;
+      }
+    }
+    return generateStep(stepIndex, continueFrom, brandContext);
   };
 
   const handleUseProduct = async (productText: string) => {
